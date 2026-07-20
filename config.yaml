@@ -1,0 +1,665 @@
+system:  
+  opt_file: 'hoffman2_ucla' ### options file name
+  use_mpi: true ### set true for parallel processing
+  use_pbs: true ### set true for execution via PBS
+  cluster: 'hoffman2'
+  exclusive: true
+  queue: 'all.q'
+  ### Uploading/downloading parameters 
+  exp_name: 'test_output'
+  out_path: './experiments/test_output'
+  username: 'gdf'
+  clustername: 'caolila.atmos.ucla.edu'
+  toolsdir: '/data2/garrett/MITgcm_CS/tools/'
+  clusterdir: '/data2/garrett/MITgcm_CS/experiments/'
+  mitgcmdir: '/u/scratch/g/gdf/MITgcm/'
+user:
+  simTime: 10*t1year ### Simulation time   
+  Lx: 7000*m1km ### Domain size in x 
+  Ly: 3000*m1km ### Domain size in y   
+  Ln: 20*m1km ### Width of northern boundary region
+  Ho: 5000 ### Domain size in z 
+  wap_top: 2000*m1km 
+  weddell_top: 1000*m1km
+  weddell_bottom: 300*m1km
+  wap_east: 2000*m1km
+  weddell_eastern_extent: 3400*m1km
+  reentrance_start: 6000*m1km
+
+  shelf1_west: 2300*m1km
+  shelf1_east: 3100*m1km
+  shelf1_north: 350*m1km
+  shelf1_south: 0*m1km
+  shelf1_draft: -200
+  shelf1_gl: -900
+  shelf1_continental_shelf_depth: -500
+
+  shelf2_west: 4750*m1km
+  shelf2_east: 5250*m1km
+  shelf2_north: 1000*m1km
+  shelf2_south: 600*m1km
+  shelf2_draft: -100
+  shelf2_gl: -900
+  shelf2_continental_shelf_depth: -600
+
+
+
+
+mitgcm:
+  ### momentum scheme
+  cal:
+   TheCalendar:
+     value: 'model'
+     type: PARM_STR
+   startDate_1:
+     value: 00000101
+     type: PARM_INT
+   startDate_2:
+     value: 0
+     type: PARM_INT
+   calendarDumps:
+     value: false
+     type: PARM_BOOL
+  exf:
+    parm01:
+      exf_albedo:
+        value: 0.15
+        type: PARM_INT    
+      exf_iprec:
+        value: 64
+        type: PARM_INT
+      useExfYearlyFields:
+        value: false
+        type: PARM_BOOL
+      useExfCheckRange:
+        value: false
+        type: PARM_BOOL  
+      useRelativeWind:
+        value: false
+        type: PARM_BOOL    
+      repeatPeriod:
+        value: 20*t1year
+        type: PARM_REAL
+        eval: true
+    parm02: 
+      uwindfile:
+        value: 'uwindfile.bin'
+        type: PARM_STR
+      vwindfile:
+        value: 'vwindfile.bin'
+        type: PARM_STR  
+      atempfile:
+        value: 'atempfile.bin'
+        type: PARM_STR
+      aqhfile:
+        value: 'aqhfile.bin'
+        type: PARM_STR
+      swdownfile:
+        value: 'swdownfile.bin'
+        type: PARM_STR
+      lwdownfile:
+        value: 'lwdownfile.bin'
+        type: PARM_STR
+      precipfile:
+        value: 'precipfile.bin'
+        type: PARM_STR
+      runofffile:
+        value: 'runofffile.bin'
+        type: PARM_STR
+  
+ 
+    
+  shelfice:
+    ### Save as a parameter   
+    SHELFICEHeatCapacity_Cp:
+      value: 2000
+      type: PARM_REAL
+    rhoShelfIce:
+      value: 917
+      type: PARM_REAL
+    SHELFICEheatTransCoeff:
+      value: 0
+      type: PARM_REAL
+    SHELFICEthetaSurface:
+      value: -20
+      type: PARM_REAL
+    SHELFICEuseGammaFrict:
+      value: true
+      type: PARM_BOOL
+    SHELFICEboundaryLayer:
+      value: true
+      type: PARM_BOOL
+    SHELFICEconserve:
+      value: false
+      type: PARM_BOOL
+    SHELFICEloadAnomalyFile:
+      value: 'SHELFICEloadAnomalyFile.bin'
+      type: PARM_STR
+    SHELFICEtopoFile:
+      value: 'SHELFICEtopoFile.bin'
+      type: PARM_STR
+
+  pkg:
+    useDiagnostics:
+      value: true
+      type: PARM_BOOL    
+    useKPP:
+      value: true
+      type: PARM_BOOL  
+    useEXF:
+      value: false
+      type: PARM_BOOL        
+    useCAL:
+      value: false
+      type: PARM_BOOL 
+    useSHELFICE:
+      value: true
+      type: PARM_BOOL
+    useSEAICE:
+      value: false
+      type: PARM_BOOL
+    useOBCS:
+      value: true
+      type: PARM_BOOL  
+    useRBCS:
+      value: false
+      type: PARM_BOOL  
+    useLAYERS:
+      value: false
+      type: PARM_BOOL  
+
+  kpp:
+     KPPmixingMaps:
+       value: false
+       type: PARM_BOOL
+     KPPwriteState:
+       value: true
+       type: PARM_BOOL
+     kpp_dumpFreq:
+       value: 0
+       type: PARM_INT
+     kpp_tavefreq:
+       value: 0
+       type: PARM_INT
+
+  comp:
+    nSx: 1
+    nSy: 1
+    nTx: 1
+    nTy: 1
+    OLx: 3
+    OLy: 3
+    sNx: 64 ### no. of x-gridpoints per tile
+    sNy: 75 ### no. of y-gridpoints per tile
+    nPx: 52 ### no. of processors in x-direction
+    nPy: 18 ### no. of processors in y-direction
+    Nr: 91 ### no. of z-gridpoints
+
+  core:
+    parm01:
+      vectorInvariantMomentum:
+        value: true
+        type: PARM_BOOL
+      implicSurfPress:
+        value: 0.6
+        type: PARM_REAL
+      implicDiv2DFlow:
+        value: 0.6
+        type: PARM_REAL
+      ### viscosity  
+      viscAr:
+        value: 1e-4
+        type: PARM_REAL
+        eval: true
+      viscA4:
+        value: 0
+        type: PARM_REAL
+      viscAh:
+        value: 0
+        type: PARM_REAL
+      viscA4Grid:
+        value: 0
+        type: PARM_REAL
+        disable: true
+      viscAhGrid:
+        value: 0
+        type: PARM_REAL
+      viscA4GridMax:
+        value: 0.5
+        type: PARM_REAL
+      viscAhGridMax:
+        value: 1
+        type: PARM_REAL
+      useAreaViscLength:
+        value: false
+        type: PARM_BOOL
+      useFullLeith:
+        value: true
+        type: PARM_BOOL
+      viscC4smag:
+        value: 4
+        type: PARM_REAL
+      viscC4leith:
+        value: 0
+        type: PARM_REAL
+      viscC4leithD:
+        value: 0
+        type: PARM_REAL
+      viscC2leith:
+        value: 0
+        type: PARM_REAL
+      viscC2leithD:
+        value: 0
+        type: PARM_REAL
+      ### diffusivity
+      tempAdvScheme:
+        value: 33
+        type: PARM_INT
+      saltAdvScheme:
+        value: 33
+        type: PARM_INT
+      diffKrT:
+        value: 1e-5
+        type: PARM_REAL
+        eval: true
+      diffKhT:
+        value: 0
+        type: PARM_REAL
+      diffKrS:
+        value: 1e-5
+        type: PARM_REAL
+        eval: true
+      diffKhS:
+        value: 0
+        type: PARM_REAL
+      tempStepping:
+        value: true
+        type: PARM_BOOL
+      saltStepping:
+        value: true
+        type: PARM_BOOL
+      staggerTimeStep:
+        value: true
+        type: PARM_BOOL
+      ### equation of state
+      eosType:
+        value: 'MDJWF'
+        type: PARM_STR
+      ### boundary conditions
+      no_slip_sides:
+        value: false
+        type: PARM_BOOL
+      no_slip_bottom:
+        value: false
+        type: PARM_BOOL
+      bottomDragLinear:
+        value: 0
+        type: PARM_REAL
+      bottomDragQuadratic:
+        value: 2e-3
+        type: PARM_REAL
+        eval: true
+      ### physical parameters
+      f0:
+        value: -1.3e-4
+        type: PARM_REAL
+        eval: true
+      beta:
+        value: 1e-11;
+        type: PARM_REAL
+        eval: true
+      gravity:
+        value: 9.81
+        type: PARM_REAL
+        eval: true
+      ### full Coriolis force parameters
+      quasiHydrostatic:
+        value: false
+        type: PARM_BOOL
+      fPrime:
+        value: 0
+        type: PARM_REAL
+      rhoConst:
+        value: 1027.0
+        type: PARM_REAL
+        eval: true
+      ### implicit diffusion and convective adjustment  
+      ivdc_kappa:
+        value: 0
+        type: PARM_REAL
+      implicitDiffusion:
+        value: true
+        type: PARM_BOOL
+      implicitViscosity:
+        value: true
+        type: PARM_BOOL
+      ### exact volume conservation
+      exactConserv:
+        value: true
+        type: PARM_BOOL
+      ### C-V scheme for Coriolis term
+      useCDscheme:
+        value: false
+        type: PARM_BOOL
+      ### partial cells for smooth topography  
+      hFacMin:
+        value: 0.1
+        type: PARM_REAL
+      ### file IO stuff
+      readBinaryPrec:
+        value: 64
+        type: PARM_INT
+      useSingleCpuIO:
+        value: true
+        type: PARM_BOOL
+      debugLevel:
+        value: 1
+        type: PARM_INT
+      ### Wet-point method at boundaries - may improve boundary stability
+      useJamartWetPoints:
+        value: true
+        type: PARM_BOOL
+      useJamartMomAdv:
+        value: true
+        type: PARM_BOOL
+      rhoConst:
+        value: 1000
+        type: PARM_REAL
+      useRealFreshWaterFlux:
+        value: false
+        type: PARM_BOOL
+    parm02:
+      useSRCGSolver:
+        value: true
+        type: PARM_BOOL
+      cg2dMaxIters:
+        value: 1000
+        type: PARM_INT  
+      cg2dTargetResidual:
+        value: 1e-12
+        type: PARM_REAL
+        eval: true
+    parm03:
+      alph_AB:
+        value: 1/2
+        type: PARM_REAL
+        eval: true
+      beta_AB:
+        value: 5/12
+        type: PARM_REAL
+        eval: true
+      nIter0:
+        value: 0
+        type: PARM_INT
+      abEps:
+        value: 0.1
+        type: PARM_REAL
+      chkptFreq:
+        value: t1year
+        type: PARM_REAL
+        eval: true
+      pChkptFreq:
+        value: t1year/3
+        type: PARM_REAL
+        eval: true
+      taveFreq:
+        value: 0
+        type: PARM_REAL
+      dumpFreq:
+        value: 0
+        type: PARM_REAL
+      monitorFreq:
+        value: (t1year/12.0)*6
+        type: PARM_REAL
+        eval: true
+      dumpInitAndLast:
+        value: true
+        type: PARM_BOOL
+      pickupStrictlyMatch:
+        value: false
+        type: PARM_BOOL
+      endTime:
+        value: 0 #nIter0*deltaT+simTimeAct
+        type: PARM_INT
+      deltaT:
+        value: 0 #deltaT
+        type: PARM_REAL 
+    parm04:
+      endTime:
+        value: 0 #nIter0*deltaT+simTimeAct
+        type: PARM_INT
+      usingCartesianGrid:
+        value: true
+        type: PARM_BOOL
+      usingSphericalPolarGrid: 
+        value: false
+        type: PARM_BOOL
+    parm05:
+      endTime:
+        value: 0 #nIter0*deltaT+simTimeAct
+        type: PARM_INT
+      bathyFile:
+        value: 'bathyFile.bin'
+        type: PARM_STR 
+      hydrogThetaFile:
+        value: 'hydrogThetaFile.bin'
+        type: PARM_STR
+      hydrogSaltFile:
+        value: 'hydrogSaltFile.bin'
+        type: PARM_STR
+  rbcs:
+    parm01:
+      useRBCtemp:
+        value: useRBCtemp
+        type: PARM_BOOL
+      tauRelaxT:
+        value: 0.25*t1hour
+        type: PARM_REAL
+        eval: true
+      relaxMaskFile:
+        value: relaxmaskFile
+        type: PARM_STR
+      relaxTFile:
+        value: trelaxvalsFile
+        type: PARM_STR
+
+  diag:
+    diag_mnc:
+      value: false
+      type: PARM_BOOL
+    diag_pickup_read:
+      value: false
+      type: PARM_BOOL
+    diag_pickup_write:
+      value: false
+      type: PARM_BOOL
+    SHIfwFlx:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    SHIhtFlx:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    SHIForcT:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    SHIForcS:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    SALT:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+      inst: true
+    THETA:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+      inst: true
+    momKE:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    RHOAnoma:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    UVEL:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    VVEL:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    WVEL:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    PHIHYD:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    TAN:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    MXLDEPTH:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    ADVx_SLT:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    ADVy_SLT:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    ADVr_SLT:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    ADVx_TH:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    ADVy_TH:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+    ADVr_TH:
+      type: PARM_STR
+      freq: t1month
+      eval: true
+  obcs: 
+    parm01:
+      useOrlanskiNorth:
+        value: false
+        type: PARM_BOOL
+      OB_Jnorth:
+        value: -1*np.ones(data['mitgcm']['comp']['Nx'])
+        type: PARM_INTS
+        eval: true
+      ### Enables/disables Orlanski radiation conditions at the boundaries -
+      ### allows waves to propagate out through the boundary with minimal
+      ### reflection      
+      useOrlanskiEast:
+        value: false
+        type: PARM_BOOL
+      useOrlanskiWest:
+        value: true
+        type: PARM_BOOL
+      ### Enforces mass conservation across the northern boundary by adding a
+      ### barotropic inflow/outflow    
+      useOBCSbalance:
+        value: true
+        type: PARM_BOOL
+      OBCS_balanceFacN:
+        value: -1
+        type: PARM_REAL
+
+      ### Enables/disables sponge layers   
+      useOBCSsponge:
+        value: true
+        type: PARM_BOOL
+      useOBCSprescribe:
+        value: true
+        type: PARM_BOOL
+      OBNtFile:
+        value: 'OBNtFile.bin'
+        type: PARM_STR
+      OBNsFile:
+        value: 'OBNsFile.bin'
+        type: PARM_STR
+      OBNuFile:
+        value: 'OBNuFile.bin'
+        type: PARM_STR
+      OBNvFile:
+        value: 'OBNvFile.bin'
+        type: PARM_STR
+      # spongeThickness:
+      #   value: data['user']['Ln']
+      #   eval: true
+      #   type: PARM_INT
+      OB_Ieast:
+        value: data['mitgcm']['comp']['Nx']*np.ones(data['mitgcm']['comp']['Ny'])
+        type: PARM_INTS 
+        eval: true
+      OB_Iwest:
+        value: np.ones(data['mitgcm']['comp']['Ny'])
+        type: PARM_INTS 
+        eval: true
+      OBCS_balanceFacE:
+        value: 1
+        type: PARM_REAL
+      OBCS_balanceFacW:
+        value: 1
+        type: PARM_REAL
+      OBEtFile:
+        value: 'OBEtFile.bin'
+        type: PARM_STR
+      OBEsFile:
+        value: 'OBEsFile.bin'
+        type: PARM_STR
+      OBEuFile:
+        value: 'OBEuFile.bin'
+        type: PARM_STR
+      OBEvFile:
+        value: 'OBEvFile.bin'
+        type: PARM_STR
+    parm02: 
+      ### Velocity averaging time scale - must be larger than deltaT.
+      ### The Orlanski radiation condition computes the characteristic velocity
+      ### at the boundary by averaging the spatial derivative normal to the 
+      ### boundary divided by the time step over this period.
+      ### At the moment we're using the magic engineering factor of 3.
+      cvelTimeScale:
+        value: 3*t1year #3*deltaT
+        eval: true
+        type: PARM_REAL
+      CMAX:
+        value: 0.45
+        type: PARM_REAL
+    parm03:
+      Vrelaxobcsinner:
+        value: 864000
+        type: PARM_REAL
+      Vrelaxobcsbound:
+        value: 43200
+        type: PARM_REAL   
+      Urelaxobcsinner:
+        value: 864000
+        type: PARM_REAL
+      Urelaxobcsbound:
+        value: 43200
+        type: PARM_REAL
+      spongeThickness:
+        value: data['user']['Ln']
+        eval: true
+        type: PARM_INT
+
+

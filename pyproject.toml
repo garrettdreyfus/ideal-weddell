@@ -1,0 +1,14 @@
+[project]
+name = "spod-mitgcm"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.1",
+    "numpy>=2.5.1",
+    "pyyaml>=6.0.3",
+    "scipy>=1.18.0",
+    "tqdm>=4.69.0",
+    "xarray>=2026.7.0",
+]
