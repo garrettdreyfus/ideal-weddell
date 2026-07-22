@@ -1,5 +1,5 @@
 system:  
-  opt_file: 'hoffman2_ucla' ### options file name
+  opt_file: '/home/groups/earlew/shared/build_options/darwin_amd64_gfortran_v2' ### options file name
   use_mpi: true ### set true for parallel processing
   use_pbs: true ### set true for execution via PBS
   cluster: 'hoffman2'
@@ -8,11 +8,12 @@ system:
   ### Uploading/downloading parameters 
   exp_name: 'test_output'
   out_path: './experiments/test_output'
-  username: 'gdf'
-  clustername: 'caolila.atmos.ucla.edu'
-  toolsdir: '/data2/garrett/MITgcm_CS/tools/'
-  clusterdir: '/data2/garrett/MITgcm_CS/experiments/'
-  mitgcmdir: '/u/scratch/g/gdf/MITgcm/'
+  username: 'gdfocean'
+  email: 'gdfocean@stanford.edu'
+  clustername: 'login.sherlock.stanford.edu'
+  toolsdir: '/home/groups/earlew/shared/mitgcm_releases/MITgcm-checkpoint67g/tools/'
+  clusterdir: '/scratch/groups/earlew/gdfocean/ideal-weddell/experiments'
+  mitgcmdir: '/home/groups/earlew/shared/mitgcm_releases/MITgcm-checkpoint67g/'
 user:
   simTime: 10*t1year ### Simulation time   
   Lx: 7000*m1km ### Domain size in x 
@@ -28,7 +29,7 @@ user:
 
   shelf1_west: 2300*m1km
   shelf1_east: 3100*m1km
-  shelf1_north: 350*m1km
+  shelf1_north: 300*m1km
   shelf1_south: 0*m1km
   shelf1_draft: -200
   shelf1_gl: -900
@@ -36,8 +37,8 @@ user:
 
   shelf2_west: 4750*m1km
   shelf2_east: 5250*m1km
-  shelf2_north: 1000*m1km
-  shelf2_south: 600*m1km
+  shelf2_north: 900*m1km
+  shelf2_south: 700*m1km
   shelf2_draft: -100
   shelf2_gl: -900
   shelf2_continental_shelf_depth: -600
@@ -146,6 +147,9 @@ mitgcm:
     useKPP:
       value: true
       type: PARM_BOOL  
+    useMNC:
+      value: true
+      type: PARM_BOOL  
     useEXF:
       value: false
       type: PARM_BOOL        
@@ -189,9 +193,9 @@ mitgcm:
     nTy: 1
     OLx: 3
     OLy: 3
-    sNx: 64 ### no. of x-gridpoints per tile
-    sNy: 75 ### no. of y-gridpoints per tile
-    nPx: 52 ### no. of processors in x-direction
+    sNx: 32 ### no. of x-gridpoints per tile
+    sNy: 25 ### no. of y-gridpoints per tile
+    nPx: 26 ### no. of processors in x-direction
     nPy: 18 ### no. of processors in y-direction
     Nr: 91 ### no. of z-gridpoints
 
@@ -409,7 +413,7 @@ mitgcm:
         value: 0
         type: PARM_REAL
       monitorFreq:
-        value: (t1year/12.0)*6
+        value: (t1year/12.0)*1
         type: PARM_REAL
         eval: true
       dumpInitAndLast:
@@ -418,16 +422,7 @@ mitgcm:
       pickupStrictlyMatch:
         value: false
         type: PARM_BOOL
-      endTime:
-        value: 0 #nIter0*deltaT+simTimeAct
-        type: PARM_INT
-      deltaT:
-        value: 0 #deltaT
-        type: PARM_REAL 
     parm04:
-      endTime:
-        value: 0 #nIter0*deltaT+simTimeAct
-        type: PARM_INT
       usingCartesianGrid:
         value: true
         type: PARM_BOOL
@@ -435,9 +430,6 @@ mitgcm:
         value: false
         type: PARM_BOOL
     parm05:
-      endTime:
-        value: 0 #nIter0*deltaT+simTimeAct
-        type: PARM_INT
       bathyFile:
         value: 'bathyFile.bin'
         type: PARM_STR 
@@ -462,10 +454,17 @@ mitgcm:
       relaxTFile:
         value: trelaxvalsFile
         type: PARM_STR
-
+  mnc:
+    parm01:
+      mnc_use_outdir:
+        value: true
+        type: PARM_BOOL
+      mnc_outdir_str:
+        value: 'mnc_test_'
+        type: PARM_STR
   diag:
     diag_mnc:
-      value: false
+      value: true
       type: PARM_BOOL
     diag_pickup_read:
       value: false
@@ -523,7 +522,7 @@ mitgcm:
       type: PARM_STR
       freq: t1month
       eval: true
-    TAN:
+    UVELTH:
       type: PARM_STR
       freq: t1month
       eval: true
@@ -567,13 +566,13 @@ mitgcm:
       ### Enables/disables Orlanski radiation conditions at the boundaries -
       ### allows waves to propagate out through the boundary with minimal
       ### reflection      
-      useOrlanskiEast:
-        value: false
-        type: PARM_BOOL
-      useOrlanskiWest:
-        value: true
-        type: PARM_BOOL
-      ### Enforces mass conservation across the northern boundary by adding a
+      # useOrlanskiEast:
+      #   value: false
+      #   type: PARM_BOOL
+      # useOrlanskiWest:
+      #   value: true
+      #   type: PARM_BOOL
+      # ### Enforces mass conservation across the northern boundary by adding a
       ### barotropic inflow/outflow    
       useOBCSbalance:
         value: true
@@ -605,32 +604,32 @@ mitgcm:
       #   value: data['user']['Ln']
       #   eval: true
       #   type: PARM_INT
-      OB_Ieast:
-        value: data['mitgcm']['comp']['Nx']*np.ones(data['mitgcm']['comp']['Ny'])
-        type: PARM_INTS 
-        eval: true
-      OB_Iwest:
-        value: np.ones(data['mitgcm']['comp']['Ny'])
-        type: PARM_INTS 
-        eval: true
-      OBCS_balanceFacE:
-        value: 1
-        type: PARM_REAL
-      OBCS_balanceFacW:
-        value: 1
-        type: PARM_REAL
-      OBEtFile:
-        value: 'OBEtFile.bin'
-        type: PARM_STR
-      OBEsFile:
-        value: 'OBEsFile.bin'
-        type: PARM_STR
-      OBEuFile:
-        value: 'OBEuFile.bin'
-        type: PARM_STR
-      OBEvFile:
-        value: 'OBEvFile.bin'
-        type: PARM_STR
+    #   OB_Ieast:
+    #     value: data['mitgcm']['comp']['Nx']*np.ones(data['mitgcm']['comp']['Ny'])
+    #     type: PARM_INTS 
+    #     eval: true
+    #   OB_Iwest:
+    #     value: np.ones(data['mitgcm']['comp']['Ny'])
+    #     type: PARM_INTS 
+    #     eval: true
+    #   OBCS_balanceFacE:
+    #     value: 1
+    #     type: PARM_REAL
+    #   OBCS_balanceFacW:
+    #     value: 1
+    #     type: PARM_REAL
+    #   OBEtFile:
+    #     value: 'OBEtFile.bin'
+    #     type: PARM_STR
+    #   OBEsFile:
+    #     value: 'OBEsFile.bin'
+    #     type: PARM_STR
+    #   OBEuFile:
+    #     value: 'OBEuFile.bin'
+    #     type: PARM_STR
+    #   OBEvFile:
+    #     value: 'OBEvFile.bin'
+    #     type: PARM_STR
     parm02: 
       ### Velocity averaging time scale - must be larger than deltaT.
       ### The Orlanski radiation condition computes the characteristic velocity
@@ -658,7 +657,7 @@ mitgcm:
         value: 43200
         type: PARM_REAL
       spongeThickness:
-        value: data['user']['Ln']
+        value: 5
         eval: true
         type: PARM_INT
 
