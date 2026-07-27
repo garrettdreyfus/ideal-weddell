@@ -6,8 +6,8 @@ system:
   exclusive: true
   queue: 'all.q'
   ### Uploading/downloading parameters 
-  exp_name: 'test_output'
-  out_path: './experiments/test_output'
+  exp_name: 'bumpy_half_wind'
+  out_path: './experiments/bumpy_half_wind'
   username: 'gdfocean'
   email: 'gdfocean@stanford.edu'
   clustername: 'login.sherlock.stanford.edu'
@@ -15,37 +15,35 @@ system:
   clusterdir: '/scratch/groups/earlew/gdfocean/ideal-weddell/experiments'
   mitgcmdir: '/home/groups/earlew/shared/mitgcm_releases/MITgcm-checkpoint67g/'
 user:
-  simTime: 10*t1year ### Simulation time   
+  simTime: 20*t1year ### Simulation time   
   Lx: 7000*m1km ### Domain size in x 
   Ly: 3000*m1km ### Domain size in y   
   Ln: 20*m1km ### Width of northern boundary region
-  Ho: 5000 ### Domain size in z 
+  Ho: 4000 ### Domain size in z 
   wap_top: 2000*m1km 
   weddell_top: 1000*m1km
   weddell_bottom: 300*m1km
   wap_east: 2000*m1km
+  ridge_extent: 3500*m1km
+  noise_amplitude: 2000
   weddell_eastern_extent: 3400*m1km
   reentrance_start: 6000*m1km
 
   shelf1_west: 2300*m1km
   shelf1_east: 3100*m1km
-  shelf1_north: 300*m1km
+  shelf1_north: 450*m1km
   shelf1_south: 0*m1km
   shelf1_draft: -200
   shelf1_gl: -900
-  shelf1_continental_shelf_depth: -500
+  shelf1_continental_shelf_depth: -600
 
   shelf2_west: 4750*m1km
   shelf2_east: 5250*m1km
-  shelf2_north: 900*m1km
+  shelf2_north: 1050*m1km
   shelf2_south: 700*m1km
   shelf2_draft: -100
   shelf2_gl: -900
-  shelf2_continental_shelf_depth: -600
-
-
-
-
+  shelf2_continental_shelf_depth: -700
 mitgcm:
   ### momentum scheme
   cal:
@@ -309,7 +307,7 @@ mitgcm:
         type: PARM_REAL
         eval: true
       beta:
-        value: 1e-11;
+        value: 1e-11
         type: PARM_REAL
         eval: true
       gravity:
@@ -372,6 +370,19 @@ mitgcm:
       useRealFreshWaterFlux:
         value: false
         type: PARM_BOOL
+      momForcing:
+        value: true
+        type: PARM_BOOL
+      tempForcing:
+        value: true
+        type: PARM_BOOL
+      momTidalForcing:
+        value: false
+        type: PARM_BOOL
+      saltForcing:
+        value: true
+        type: PARM_BOOL
+
     parm02:
       useSRCGSolver:
         value: true
@@ -439,6 +450,18 @@ mitgcm:
       hydrogSaltFile:
         value: 'hydrogSaltFile.bin'
         type: PARM_STR
+      saltFluxFile:
+        value: 'saltFluxFile.bin'
+        type: PARM_STR
+      meridWindFile:
+        value: 'meridWindFile.bin'
+        type: PARM_STR 
+      zonalWindFile:
+        value: 'zonalWindFile.bin'
+        type: PARM_STR 
+      surfQnetFile:
+        value: 'surfQnetFile.bin'
+        type: PARM_STR 
   rbcs:
     parm01:
       useRBCtemp:
@@ -460,7 +483,7 @@ mitgcm:
         value: true
         type: PARM_BOOL
       mnc_outdir_str:
-        value: 'mnc_test_'
+        value: 'output/mnc'
         type: PARM_STR
   diag:
     diag_mnc:
@@ -657,7 +680,7 @@ mitgcm:
         value: 43200
         type: PARM_REAL
       spongeThickness:
-        value: 5
+        value: int((500*m1km)/(data['user']['Lx']/data['mitgcm']['comp']['Nx']))
         eval: true
         type: PARM_INT
 
